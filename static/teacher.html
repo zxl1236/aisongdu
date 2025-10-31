@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教师管理后台 - 国学诵读系统</title>
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1e40af;
+            --secondary-color: #64748b;
+            --success-color: #059669;
+            --warning-color: #d97706;
+            --danger-color: #dc2626;
+            --info-color: #0891b2;
+            --light-bg: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--light-bg);
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            color: var(--text-primary);
+        }
+
+        /* 登录页面样式 */
+        .login-container {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header h1 {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .login-header p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .form-floating {
+            margin-bottom: 20px;
+        }
+
+        .form-control {
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        /* 主应用布局 */
+        .app-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            width: 260px;
+            background: white;
+            border-right: 1px solid var(--border-color);
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+        .sidebar-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin: 4px 0 0 0;
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            margin-bottom: 4px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-link:hover {
+            background: rgba(30, 64, 175, 0.05);
+            color: var(--primary-color);
+        }
+
+        .nav-link.active {
+            background: rgba(30, 64, 175, 0.1);
+            color: var(--primary-color);
+            border-left-color: var(--primary-color);
+        }
+
+        .nav-link i {
+            width: 20px;
+            margin-right: 12px;
+            font-size: 1.1rem;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            margin-top: auto;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 12px;
+        }
+
+        .user-details h6 {
+            margin: 0;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .user-details small {
+            color: var(--text-secondary);
+        }
+
+        .logout-btn {
+            width: 100%;
+            background: var(--light-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 16px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: var(--danger-color);
+            color: white;
+            border-color: var(--danger-color);
+        }
+
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            min-height: 100vh;
+        }
+
+        /* 顶部导航 */
+        .top-navbar {
+            background: white;
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .navbar-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .btn-outline-primary {
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            background: transparent;
+        }
+
+        .btn-outline-primary:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            border: none;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #047857;
+        }
+
+        /* 内容区域 */
+        .content-area {
+            padding: 24px;
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.primary { background: rgba(30, 64, 175, 0.1); color: var(--primary-color); }
+        .stat-icon.success { background: rgba(5, 150, 105, 0.1); color: var(--success-color); }
+        .stat-icon.warning { background: rgba(217, 119, 6, 0.1); color: var(--warning-color); }
+        .stat-icon.info { background: rgba(8, 145, 178, 0.1); color: var(--info-color); }
+
+        .stat-trend {
+            font-size: 0.8rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .stat-trend.positive {
+            background: rgba(5, 150, 105, 0.1);
+            color: var(--success-color);
+        }
+
+        .stat-trend.negative {
+            background: rgba(220, 38, 38, 0.1);
+            color: var(--danger-color);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* 内容卡片 */
+        .content-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        /* 数据表格 */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .table {
+            margin: 0;
+        }
+
+        .table th {
+            background: var(--light-bg);
+            border-bottom: 2px solid var(--border-color);
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            padding: 12px 16px;
+        }
+
+        .table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        .table tbody tr:hover {
+            background: rgba(30, 64, 175, 0.02);
+        }
+
+        /* 状态标签 */
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-badge.active {
+            background: rgba(5, 150, 105, 0.1);
+            color: var(--success-color);
+        }
+
+        .status-badge.inactive {
+            background: rgba(100, 116, 139, 0.1);
+            color: var(--secondary-color);
+        }
+
+        /* 操作按钮 */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-icon.edit {
+            background: rgba(8, 145, 178, 0.1);
+            color: var(--info-color);
+        }
+
+        .btn-icon.edit:hover {
+            background: var(--info-color);
+            color: white;
+        }
+
+        .btn-icon.delete {
+            background: rgba(220, 38, 38, 0.1);
+            color: var(--danger-color);
+        }
+
+        .btn-icon.delete:hover {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        /* 图表容器 */
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 20px 0;
+        }
+
+        /* 模态框 */
+        .modal-content {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--border-color);
+            padding: 20px 24px;
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .form-control, .form-select {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-size: 0.9rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar-content {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+
+        /* 隐藏页面 */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* 加载状态 */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+
+        .loading i {
+            margin-right: 8px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* 搜索和筛选 */
+        .search-filter-bar {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-select {
+            min-width: 150px;
+        }
+
+        /* 批量操作 */
+        .batch-actions {
+            background: var(--light-bg);
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .batch-actions.show {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* 音频播放器样式 */
+        .audio-player-container {
+            background: var(--light-bg);
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .checkin-info {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .checkin-info p {
+            margin: 0;
+            padding: 5px 0;
+            font-size: 0.95rem;
+        }
+
+        .checkin-info strong {
+            color: var(--text-primary);
+            min-width: 90px;
+            display: inline-block;
+        }
+
+        #audioPlayer {
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .audio-actions button {
+            flex: 1;
+        }
+
+        /* 表格中禁用按钮样式 */
+        .btn-icon:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-icon:disabled:hover {
+            background: transparent;
+            transform: none;
+        }
+
+        /* 批量排课样式 */
+        .student-selection-container {
+            background: #f8f9fa;
+        }
+
+        .student-checkbox-item {
+            margin-bottom: 8px;
+        }
+
+        .course-row {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .course-row-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .course-row-number {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-right: 10px;
+        }
+
+        .remove-course-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .remove-course-btn:hover {
+            background: #b91c1c;
+        }
+
+        .course-row-fields {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 15px;
+            align-items: end;
+        }
+
+        @media (max-width: 768px) {
+            .course-row-fields {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+        }
+
+        .duplicate-item {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 4px;
+            padding: 8px 12px;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .progress-text {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .result-stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .result-stat-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .stat-label {
+            font-weight: 500;
+        }
+
+        .stat-value {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录页面 -->
+    <div id="loginPage" class="page active">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <h1><i class="fas fa-chalkboard-teacher"></i> 教师后台</h1>
+                    <p>国学诵读管理系统</p>
+                </div>
+                
+                <form id="loginForm">
+                    <div class="form-floating">
+                        <input type="text" class="form-control" id="username" placeholder="用户名" required>
+                        <label for="username">用户名</label>
+                    </div>
+                    
+                    <div class="form-floating">
+                        <input type="password" class="form-control" id="password" placeholder="密码" required>
+                        <label for="password">密码</label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-sign-in-alt"></i> 登录管理后台
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主应用页面 -->
+    <div id="appPage" class="page">
+        <div class="app-layout">
+            <!-- 侧边栏 -->
+            <div class="sidebar">
+                <div class="sidebar-header">
+                    <h2 class="sidebar-title">管理后台</h2>
+                    <p class="sidebar-subtitle">国学诵读系统</p>
+                </div>
+                
+                <nav class="sidebar-nav">
+                    <div class="nav-item">
+                        <a href="#" class="nav-link active" data-page="dashboard">
+                            <i class="fas fa-tachometer-alt"></i>
+                            仪表盘
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" data-page="courses">
+                            <i class="fas fa-book"></i>
+                            课程管理
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" data-page="students">
+                            <i class="fas fa-users"></i>
+                            学生管理
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" data-page="assignments">
+                            <i class="fas fa-tasks"></i>
+                            课程安排
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" data-page="checkins">
+                            <i class="fas fa-calendar-check"></i>
+                            打卡记录
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" data-page="analytics">
+                            <i class="fas fa-chart-bar"></i>
+                            数据分析
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" data-page="settings">
+                            <i class="fas fa-cog"></i>
+                            系统设置
+                        </a>
+                    </div>
+                </nav>
+                
+                <div class="sidebar-footer">
+                    <div class="user-info">
+                        <div class="user-avatar" id="userAvatar">教</div>
+                        <div class="user-details">
+                            <h6 id="userName">教师</h6>
+                            <small>管理员</small>
+                        </div>
+                    </div>
+                    <button class="logout-btn" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> 退出登录
+                    </button>
+                </div>
+            </div>
+
+            <!-- 主内容区 -->
+            <div class="main-content">
+                <!-- 顶部导航 -->
+                <div class="top-navbar">
+                    <div class="navbar-content">
+                        <h1 class="page-title" id="pageTitle">仪表盘</h1>
+                        <div class="navbar-actions" id="navbarActions">
+                            <!-- 动态内容 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 内容区域 -->
+                <div class="content-area">
+                    <!-- 仪表盘页面 -->
+                    <div id="dashboardPage" class="page active">
+                        <!-- 统计卡片 -->
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-header">
+                                    <div class="stat-icon primary">
+                                        <i class="fas fa-users"></i>
+                                    </div>
+                                    <span class="stat-trend positive">+12%</span>
+                                </div>
+                                <div class="stat-value" id="totalStudents">0</div>
+                                <div class="stat-label">总学生数</div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-header">
+                                    <div class="stat-icon success">
+                                        <i class="fas fa-calendar-check"></i>
+                                    </div>
+                                    <span class="stat-trend positive">+8%</span>
+                                </div>
+                                <div class="stat-value" id="totalCheckins">0</div>
+                                <div class="stat-label">今日打卡</div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-header">
+                                    <div class="stat-icon warning">
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                    <span class="stat-trend positive">+5%</span>
+                                </div>
+                                <div class="stat-value" id="averageScore">0</div>
+                                <div class="stat-label">平均分数</div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-header">
+                                    <div class="stat-icon info">
+                                        <i class="fas fa-book"></i>
+                                    </div>
+                                    <span class="stat-trend positive">+3</span>
+                                </div>
+                                <div class="stat-value" id="totalCourses">0</div>
+                                <div class="stat-label">课程总数</div>
+                            </div>
+                        </div>
+
+                        <!-- 图表区域 -->
+                        <div class="row">
+                            <div class="col-lg-8">
+                                <div class="content-card">
+                                    <div class="card-header">
+                                        <h3 class="card-title">打卡趋势</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="chart-container">
+                                            <canvas id="checkinTrendChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-lg-4">
+                                <div class="content-card">
+                                    <div class="card-header">
+                                        <h3 class="card-title">课程分布</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="chart-container">
+                                            <canvas id="courseDistributionChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 最近活动 -->
+                        <div class="content-card">
+                            <div class="card-header">
+                                <h3 class="card-title">最近活动</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-container">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>时间</th>
+                                                <th>学生</th>
+                                                <th>课程</th>
+                                                <th>分数</th>
+                                                <th>状态</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="recentActivities">
+                                            <!-- 动态内容 -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 课程管理页面 -->
+                    <div id="coursesPage" class="page">
+                        <div class="content-card">
+                            <div class="card-header">
+                                <h3 class="card-title">课程管理</h3>
+                                <div class="card-actions">
+                                    <button class="btn btn-success btn-sm" onclick="showAddCourseModal()">
+                                        <i class="fas fa-plus"></i> 新建课程
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="search-filter-bar">
+                                    <div class="search-box">
+                                        <input type="text" class="form-control" id="courseSearch" placeholder="搜索课程...">
+                                    </div>
+                                    <div class="filter-select">
+                                        <select class="form-select" id="courseFilter">
+                                            <option value="">全部状态</option>
+                                            <option value="active">启用</option>
+                                            <option value="inactive">禁用</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="table-container">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>
+                                                    <input type="checkbox" id="selectAllCourses" onchange="toggleSelectAll('courses')">
+                                                </th>
+                                                <th>课程名称</th>
+                                                <th>内容预览</th>
+                                                <th>创建时间</th>
+                                                <th>状态</th>
+                                                <th>操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="coursesTable">
+                                            <!-- 动态内容 -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                                
+                                <div class="batch-actions" id="courseBatchActions">
+                                    <span>已选择 <span id="selectedCourseCount">0</span> 项</span>
+                                    <button class="btn btn-outline-primary btn-sm" onclick="batchEnableCourses()">
+                                        <i class="fas fa-check"></i> 批量启用
+                                    </button>
+                                    <button class="btn btn-outline-danger btn-sm" onclick="batchDisableCourses()">
+                                        <i class="fas fa-times"></i> 批量禁用
+                                    </button>
+                                    <button class="btn btn-outline-danger btn-sm" onclick="batchDeleteCourses()">
+                                        <i class="fas fa-trash"></i> 批量删除
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 学生管理页面 -->
+                    <div id="studentsPage" class="page">
+                        <div class="content-card">
+                            <div class="card-header">
+                                <h3 class="card-title">学生管理</h3>
+                                <div class="card-actions">
+                                    <button class="btn btn-primary btn-sm me-2" onclick="showAddStudentModal()">
+                                        <i class="fas fa-plus"></i> 新增学生
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-sm" onclick="exportStudentData()">
+                                        <i class="fas fa-download"></i> 导出数据
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="search-filter-bar">
+                                    <div class="search-box">
+                                        <input type="text" class="form-control" id="studentSearch" placeholder="搜索学生...">
+                                    </div>
+                                    <div class="filter-select">
+                                        <select class="form-select" id="studentFilter">
+                                            <option value="">全部状态</option>
+                                            <option value="active">活跃</option>
+                                            <option value="inactive">不活跃</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="table-container">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>学生姓名</th>
+                                                <th>邮箱</th>
+                                                <th>注册时间</th>
+                                                <th>总打卡</th>
+                                                <th>平均分</th>
+                                                <th>连续天数</th>
+                                                <th>状态</th>
+                                                <th>操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="studentsTable">
+                                            <!-- 动态内容 -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 课程安排页面 -->
+                    <div id="assignmentsPage" class="page">
+                        <div class="content-card">
+                            <div class="card-header">
+                                <h3 class="card-title">课程安排管理</h3>
+                                <div class="card-actions">
+                                    <button class="btn btn-primary btn-sm" onclick="showCreateAssignmentModal()">
+                                        <i class="fas fa-plus"></i> 新建课程安排
+                                    </button>
+                                    <button class="btn btn-success btn-sm ms-2" onclick="showBatchAssignmentModal()">
+                                        <i class="fas fa-layer-group"></i> 批量排课
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="search-filter-bar">
+                                    <div class="search-box">
+                                        <input type="text" class="form-control" id="assignmentSearch" placeholder="搜索学生或课程...">
+                                    </div>
+                                    <div class="filter-select">
+                                        <select class="form-select" id="assignmentStatusFilter" onchange="loadAssignments()">
+                                            <option value="">全部状态</option>
+                                            <option value="pending">待完成</option>
+                                            <option value="completed">已完成</option>
+                                            <option value="overdue">已逾期</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="table-container">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>任务标题</th>
+                                                <th>学生</th>
+                                                <th>课程</th>
+                                                <th>开始时间</th>
+                                                <th>截止时间</th>
+                                                <th>状态</th>
+                                                <th>完成情况</th>
+                                                <th>操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="assignmentsTable">
+                                            <!-- 动态内容 -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 打卡记录页面 -->
+                    <div id="checkinsPage" class="page">
+                        <div class="content-card">
+                            <div class="card-header">
+                                <h3 class="card-title">打卡记录</h3>
+                                <div class="card-actions">
+                                    <button class="btn btn-outline-primary btn-sm" onclick="exportCheckinData()">
+                                        <i class="fas fa-download"></i> 导出记录
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="search-filter-bar">
+                                    <div class="search-box">
+                                        <input type="text" class="form-control" id="checkinSearch" placeholder="搜索学生或课程...">
+                                    </div>
+                                    <div class="filter-select">
+                                        <select class="form-select" id="checkinDateFilter">
+                                            <option value="">全部时间</option>
+                                            <option value="today">今天</option>
+                                            <option value="week">本周</option>
+                                            <option value="month">本月</option>
+                                        </select>
+                                    </div>
+                                    <div class="filter-select">
+                                        <select class="form-select" id="checkinScoreFilter">
+                                            <option value="">全部分数</option>
+                                            <option value="high">高分(80+)</option>
+                                            <option value="medium">中分(60-79)</option>
+                                            <option value="low">低分(<60)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="table-container">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>打卡时间</th>
+                                                <th>学生</th>
+                                                <th>课程</th>
+                                                <th>分数</th>
+                                                <th>音频文件</th>
+                                                <th>操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="checkinsTable">
+                                            <!-- 动态内容 -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                                
+                                <!-- 音频播放模态框 -->
+                                <div class="modal fade" id="audioPlayerModal" tabindex="-1" aria-labelledby="audioPlayerModalLabel" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" id="audioPlayerModalLabel">
+                                                    <i class="fas fa-microphone"></i> 打卡录音播放
+                                                </h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="audio-player-container">
+                                                    <div class="checkin-info mb-3">
+                                                        <p class="mb-1"><strong>学生：</strong><span id="playerStudentName">-</span></p>
+                                                        <p class="mb-1"><strong>课程：</strong><span id="playerCourseName">-</span></p>
+                                                        <p class="mb-1"><strong>打卡时间：</strong><span id="playerCheckinTime">-</span></p>
+                                                        <p class="mb-0"><strong>得分：</strong><span id="playerScore" class="badge bg-success">-</span></p>
+                                                    </div>
+                                                    
+                                                    <audio id="audioPlayer" controls style="width: 100%; margin-top: 10px;">
+                                                        您的浏览器不支持音频播放。
+                                                    </audio>
+                                                    
+                                                    <div class="audio-actions mt-3 d-flex gap-2">
+                                                        <button class="btn btn-sm btn-outline-primary" onclick="downloadAudio()">
+                                                            <i class="fas fa-download"></i> 下载音频
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 数据分析页面 -->
+                    <div id="analyticsPage" class="page">
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <div class="content-card">
+                                    <div class="card-header">
+                                        <h3 class="card-title">学习进度分析</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="chart-container">
+                                            <canvas id="progressChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-lg-6">
+                                <div class="content-card">
+                                    <div class="card-header">
+                                        <h3 class="分数分布</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="chart-container">
+                                            <canvas id="scoreDistributionChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="content-card">
+                            <div class="card-header">
+                                <h3 class="card-title">详细统计报告</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="analyticsReport">
+                                    <!-- 动态内容 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 系统设置页面 -->
+                    <div id="settingsPage" class="page">
+                        <div class="content-card">
+                            <div class="card-header">
+                                <h3 class="card-title">系统设置</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-lg-6">
+                                        <h5>AI评分设置</h5>
+                                        <div class="mb-3">
+                                            <label class="form-label">评分标准</label>
+                                            <select class="form-select" id="scoringStandard">
+                                                <option value="strict">严格标准</option>
+                                                <option value="normal">标准</option>
+                                                <option value="lenient">宽松标准</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <h5>通知设置</h5>
+                                        <div class="mb-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="emailNotifications">
+                                                <label class="form-check-label" for="emailNotifications">
+                                                    邮件通知
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-lg-6">
+                                        <h5>系统信息</h5>
+                                        <div class="mb-3">
+                                            <label class="form-label">系统版本</label>
+                                            <input type="text" class="form-control" value="v1.0.0" readonly>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label">数据库状态</label>
+                                            <input type="text" class="form-control" value="正常" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="text-end">
+                                    <button class="btn btn-primary" onclick="saveSettings()">
+                                        <i class="fas fa-save"></i> 保存设置
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 课程编辑模态框 -->
+    <div class="modal fade" id="courseModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="courseModalTitle">新建课程</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="courseForm">
+                        <input type="hidden" id="courseId">
+                        
+                        <div class="mb-3">
+                            <label class="form-label">课程标题</label>
+                            <input type="text" class="form-control" id="courseTitle" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">课程内容</label>
+                            <textarea class="form-control" id="courseContent" rows="6" required></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">示范音频URL</label>
+                            <input type="url" class="form-control" id="courseAudio">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="courseActive" checked>
+                                <label class="form-check-label" for="courseActive">
+                                    启用课程
+                                </label>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveCourse()">保存课程</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增学生模态框 -->
+    <div class="modal fade" id="addStudentModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">新增学生</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addStudentForm">
+                        <div class="mb-3">
+                            <label class="form-label">用户名 *</label>
+                            <input type="text" class="form-control" id="newStudentUsername" required placeholder="请输入用户名">
+                            <small class="form-text text-muted">用于登录系统</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">密码 *</label>
+                            <input type="password" class="form-control" id="newStudentPassword" required placeholder="请输入密码">
+                            <small class="form-text text-muted">至少6位字符</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">确认密码 *</label>
+                            <input type="password" class="form-control" id="newStudentPasswordConfirm" required placeholder="请再次输入密码">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">邮箱</label>
+                            <input type="email" class="form-control" id="newStudentEmail" placeholder="选填，如: student@example.com">
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> 
+                            <strong>提示：</strong>学生创建后可以立即登录系统，并在"我的任务"中查看课程安排。
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveNewStudent()">
+                        <i class="fas fa-user-plus"></i> 创建学生
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 课程安排模态框 -->
+    <div class="modal fade" id="assignmentModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="assignmentModalTitle">新建课程安排</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="assignmentForm">
+                        <input type="hidden" id="assignmentId">
+                        
+                        <div class="mb-3">
+                            <label class="form-label">选择学生 *</label>
+                            <select class="form-select" id="assignmentStudent" required>
+                                <option value="">请选择学生</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">选择课程 *</label>
+                            <select class="form-select" id="assignmentCourse" required>
+                                <option value="">请选择课程</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">任务标题</label>
+                            <input type="text" class="form-control" id="assignmentTitle" placeholder="默认使用课程标题">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">任务描述</label>
+                            <textarea class="form-control" id="assignmentDescription" rows="3" placeholder="请输入任务的详细说明和要求..."></textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">开始时间</label>
+                                <input type="datetime-local" class="form-control" id="assignmentStartTime">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">截止时间 *</label>
+                                <input type="datetime-local" class="form-control" id="assignmentDueTime" required>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> 
+                            <strong>提示：</strong>任务创建后，学生将在"我的任务"中看到该课程安排，需在截止时间前完成打卡。
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveAssignment()">
+                        <i class="fas fa-save"></i> 保存安排
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 批量排课模态框 -->
+    <div class="modal fade" id="batchAssignmentModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">批量排课</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="batchAssignmentForm">
+                        <!-- 学生选择区域 -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <label class="form-label mb-0">选择学生 *</label>
+                                <div>
+                                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="selectAllStudents()">
+                                        <i class="fas fa-check-square"></i> 全选
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm ms-1" onclick="deselectAllStudents()">
+                                        <i class="far fa-square"></i> 取消全选
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="student-selection-container" style="max-height: 200px; overflow-y: auto; border: 1px solid #dee2e6; border-radius: 8px; padding: 15px;">
+                                <div id="studentCheckboxes" class="row">
+                                    <!-- 学生复选框将在这里动态生成 -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 课程安排区域 -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <label class="form-label mb-0">课程安排 *</label>
+                                <div>
+                                    <button type="button" class="btn btn-outline-success btn-sm" onclick="addCourseRow()">
+                                        <i class="fas fa-plus"></i> 添加课程
+                                    </button>
+                                    <button type="button" class="btn btn-outline-info btn-sm ms-1" onclick="quickFillDates()">
+                                        <i class="fas fa-calendar-week"></i> 快速填充日期
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="courseRows" class="course-rows-container">
+                                <!-- 课程行将在这里动态生成 -->
+                            </div>
+                        </div>
+
+                        <!-- 重复检测结果 -->
+                        <div id="duplicateCheckResult" class="mb-4" style="display: none;">
+                            <div class="alert alert-warning">
+                                <h6><i class="fas fa-exclamation-triangle"></i> 检测到重复作业</h6>
+                                <div id="duplicateList"></div>
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input" type="checkbox" id="skipDuplicates" checked>
+                                    <label class="form-check-label" for="skipDuplicates">
+                                        跳过重复作业（推荐）
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 进度提示 -->
+                        <div id="batchProgress" class="mb-4" style="display: none;">
+                            <div class="progress">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+                            </div>
+                            <div class="text-center mt-2">
+                                <small class="text-muted" id="progressText">准备中...</small>
+                            </div>
+                        </div>
+
+                        <!-- 结果统计 -->
+                        <div id="batchResult" class="mb-4" style="display: none;">
+                            <div class="alert alert-success">
+                                <h6><i class="fas fa-check-circle"></i> 批量排课完成</h6>
+                                <div id="resultStatistics"></div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> 
+                            <strong>提示：</strong>批量排课将为选中的所有学生创建指定的课程任务。默认完成时间为当天17:00-24:00，可手动调整。
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="submitBatchAssignment()" id="submitBatchBtn">
+                        <i class="fas fa-layer-group"></i> 批量创建
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="/static/teacher.js"></script>
+</body>
+</html>

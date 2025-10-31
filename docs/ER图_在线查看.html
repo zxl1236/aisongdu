@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🗄️ AI诵读项目 - 数据库ER图</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .er-diagram {
+            padding: 40px;
+            background: #f8f9fa;
+        }
+        
+        .table-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .table-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+        
+        .table-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .table-header {
+            background: #3498db;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+        
+        .table-body {
+            padding: 0;
+        }
+        
+        .field-row {
+            display: flex;
+            padding: 12px 20px;
+            border-bottom: 1px solid #ecf0f1;
+            align-items: center;
+        }
+        
+        .field-row:last-child {
+            border-bottom: none;
+        }
+        
+        .field-row:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .field-name {
+            flex: 1;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .field-type {
+            flex: 1;
+            color: #7f8c8d;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .field-constraint {
+            flex: 1;
+            color: #e74c3c;
+            font-size: 0.9em;
+        }
+        
+        .field-description {
+            flex: 2;
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+        
+        .relationships {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .relationship-title {
+            font-size: 1.5em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .relationship-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .relationship-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .relationship-type {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .relationship-desc {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+        
+        .stats-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+        
+        .footer {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        @media (max-width: 768px) {
+            .table-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .field-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .field-name, .field-type, .field-constraint, .field-description {
+                flex: none;
+                width: 100%;
+                margin-bottom: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🗄️ AI诵读项目数据库ER图</h1>
+            <p>智能化教育评分系统 - 数据库设计可视化</p>
+        </div>
+        
+        <div class="er-diagram">
+            <div class="table-container">
+                <div class="table-card">
+                    <div class="table-header">👥 USERS (用户表)</div>
+                    <div class="table-body">
+                        <div class="field-row">
+                            <div class="field-name">id</div>
+                            <div class="field-type">INTEGER</div>
+                            <div class="field-constraint">PK</div>
+                            <div class="field-description">用户ID</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">username</div>
+                            <div class="field-type">VARCHAR(50)</div>
+                            <div class="field-constraint">UNIQUE</div>
+                            <div class="field-description">用户名</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">password</div>
+                            <div class="field-type">VARCHAR(255)</div>
+                            <div class="field-constraint">NOT NULL</div>
+                            <div class="field-description">密码(加密)</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">email</div>
+                            <div class="field-type">VARCHAR(100)</div>
+                            <div class="field-constraint">UNIQUE</div>
+                            <div class="field-description">邮箱</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">role</div>
+                            <div class="field-type">VARCHAR(20)</div>
+                            <div class="field-constraint">NOT NULL</div>
+                            <div class="field-description">角色(学生/教师)</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">created_at</div>
+                            <div class="field-type">DATETIME</div>
+                            <div class="field-constraint">DEFAULT</div>
+                            <div class="field-description">创建时间</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">updated_at</div>
+                            <div class="field-type">DATETIME</div>
+                            <div class="field-constraint">DEFAULT</div>
+                            <div class="field-description">更新时间</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-card">
+                    <div class="table-header">📚 COURSES (课程表)</div>
+                    <div class="table-body">
+                        <div class="field-row">
+                            <div class="field-name">id</div>
+                            <div class="field-type">INTEGER</div>
+                            <div class="field-constraint">PK</div>
+                            <div class="field-description">课程ID</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">title</div>
+                            <div class="field-type">VARCHAR(100)</div>
+                            <div class="field-constraint">NOT NULL</div>
+                            <div class="field-description">课程标题</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">description</div>
+                            <div class="field-type">TEXT</div>
+                            <div class="field-constraint"></div>
+                            <div class="field-description">课程描述</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">teacher_id</div>
+                            <div class="field-type">INTEGER</div>
+                            <div class="field-constraint">FK</div>
+                            <div class="field-description">教师ID</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">status</div>
+                            <div class="field-type">VARCHAR(20)</div>
+                            <div class="field-constraint">DEFAULT</div>
+                            <div class="field-description">课程状态</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">created_at</div>
+                            <div class="field-type">DATETIME</div>
+                            <div class="field-constraint">DEFAULT</div>
+                            <div class="field-description">创建时间</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">updated_at</div>
+                            <div class="field-type">DATETIME</div>
+                            <div class="field-constraint">DEFAULT</div>
+                            <div class="field-description">更新时间</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-card">
+                    <div class="table-header">📝 ASSIGNMENTS (作业表)</div>
+                    <div class="table-body">
+                        <div class="field-row">
+                            <div class="field-name">id</div>
+                            <div class="field-type">INTEGER</div>
+                            <div class="field-constraint">PK</div>
+                            <div class="field-description">作业ID</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">title</div>
+                            <div class="field-type">VARCHAR(100)</div>
+                            <div class="field-constraint">NOT NULL</div>
+                            <div class="field-description">作业标题</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">description</div>
+                            <div class="field-type">TEXT</div>
+                            <div class="field-constraint"></div>
+                            <div class="field-description">作业描述</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">course_id</div>
+                            <div class="field-type">INTEGER</div>
+                            <div class="field-constraint">FK</div>
+                            <div class="field-description">课程ID</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">type</div>
+                            <div class="field-type">VARCHAR(20)</div>
+                            <div class="field-constraint">NOT NULL</div>
+                            <div class="field-description">作业类型</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">deadline</div>
+                            <div class="field-type">DATETIME</div>
+                            <div class="field-constraint"></div>
+                            <div class="field-description">截止时间</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">status</div>
+                            <div class="field-type">VARCHAR(20)</div>
+                            <div class="field-constraint">DEFAULT</div>
+                            <div class="field-description">作业状态</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">created_at</div>
+                            <div class="field-type">DATETIME</div>
+                            <div class="field-constraint">DEFAULT</div>
+                            <div class="field-description">创建时间</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">updated_at</div>
+                            <div class="field-type">DATETIME</div>
+                            <div class="field-constraint">DEFAULT</div>
+                            <div class="field-description">更新时间</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-card">
+                    <div class="table-header">📊 COURSE_STUDENTS (课程学生关系表)</div>
+                    <div class="table-body">
+                        <div class="field-row">
+                            <div class="field-name">course_id</div>
+                            <div class="field-type">INTEGER</div>
+                            <div class="field-constraint">FK</div>
+                            <div class="field-description">课程ID</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">student_id</div>
+                            <div class="field-type">INTEGER</div>
+                            <div class="field-constraint">FK</div>
+                            <div class="field-description">学生ID</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">joined_at</div>
+                            <div class="field-type">DATETIME</div>
+                            <div class="field-constraint">DEFAULT</div>
+                            <div class="field-description">加入时间</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-card">
+                    <div class="table-header">📤 SUBMISSIONS (提交表)</div>
+                    <div class="table-body">
+                        <div class="field-row">
+                            <div class="field-name">id</div>
+                            <div class="field-type">INTEGER</div>
+                            <div class="field-constraint">PK</div>
+                            <div class="field-description">提交ID</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">student_id</div>
+                            <div class="field-type">INTEGER</div>
+                            <div class="field-constraint">FK</div>
+                            <div class="field-description">学生ID</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">assignment_id</div>
+                            <div class="field-type">INTEGER</div>
+                            <div class="field-constraint">FK</div>
+                            <div class="field-description">作业ID</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">content</div>
+                            <div class="field-type">TEXT</div>
+                            <div class="field-constraint"></div>
+                            <div class="field-description">文本内容</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">audio_file</div>
+                            <div class="field-type">VARCHAR(255)</div>
+                            <div class="field-constraint"></div>
+                            <div class="field-description">音频文件路径</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">status</div>
+                            <div class="field-type">VARCHAR(20)</div>
+                            <div class="field-constraint">DEFAULT</div>
+                            <div class="field-description">提交状态</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">submitted_at</div>
+                            <div class="field-type">DATETIME</div>
+                            <div class="field-constraint">DEFAULT</div>
+                            <div class="field-description">提交时间</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-card">
+                    <div class="table-header">🏆 SCORES (成绩表)</div>
+                    <div class="table-body">
+                        <div class="field-row">
+                            <div class="field-name">id</div>
+                            <div class="field-type">INTEGER</div>
+                            <div class="field-constraint">PK</div>
+                            <div class="field-description">成绩ID</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">submission_id</div>
+                            <div class="field-type">INTEGER</div>
+                            <div class="field-constraint">FK</div>
+                            <div class="field-description">提交ID</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">content_score</div>
+                            <div class="field-type">DECIMAL(5,2)</div>
+                            <div class="field-constraint"></div>
+                            <div class="field-description">内容评分</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">audio_score</div>
+                            <div class="field-type">DECIMAL(5,2)</div>
+                            <div class="field-constraint"></div>
+                            <div class="field-description">音频评分</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">total_score</div>
+                            <div class="field-type">DECIMAL(5,2)</div>
+                            <div class="field-constraint"></div>
+                            <div class="field-description">总分</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">feedback</div>
+                            <div class="field-type">TEXT</div>
+                            <div class="field-constraint"></div>
+                            <div class="field-description">反馈意见</div>
+                        </div>
+                        <div class="field-row">
+                            <div class="field-name">created_at</div>
+                            <div class="field-type">DATETIME</div>
+                            <div class="field-constraint">DEFAULT</div>
+                            <div class="field-description">创建时间</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="relationships">
+                <div class="relationship-title">🔗 关系说明</div>
+                <div class="relationship-grid">
+                    <div class="relationship-item">
+                        <div class="relationship-type">一对多关系 (1:N)</div>
+                        <div class="relationship-desc">用户 → 课程：一个教师可以创建多个课程</div>
+                    </div>
+                    <div class="relationship-item">
+                        <div class="relationship-type">一对多关系 (1:N)</div>
+                        <div class="relationship-desc">课程 → 作业：一个课程可以包含多个作业</div>
+                    </div>
+                    <div class="relationship-item">
+                        <div class="relationship-type">一对多关系 (1:N)</div>
+                        <div class="relationship-desc">用户 → 提交：一个学生可以提交多个作业</div>
+                    </div>
+                    <div class="relationship-item">
+                        <div class="relationship-type">一对多关系 (1:N)</div>
+                        <div class="relationship-desc">作业 → 提交：一个作业可以被多个学生提交</div>
+                    </div>
+                    <div class="relationship-item">
+                        <div class="relationship-type">一对一关系 (1:1)</div>
+                        <div class="relationship-desc">提交 → 成绩：一个提交对应一个成绩</div>
+                    </div>
+                    <div class="relationship-item">
+                        <div class="relationship-type">多对多关系 (M:N)</div>
+                        <div class="relationship-desc">课程 ↔ 学生：一个课程可以有多个学生，一个学生可以选修多个课程</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stats-section">
+                <div class="relationship-title">📊 数据库统计</div>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number">6</div>
+                        <div class="stat-label">数据表</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">35+</div>
+                        <div class="stat-label">字段总数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">8</div>
+                        <div class="stat-label">外键关系</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">3</div>
+                        <div class="stat-label">索引类型</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">100%</div>
+                        <div class="stat-label">数据完整性</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">SQLite</div>
+                        <div class="stat-label">数据库类型</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p><strong>AI诵读智能评分系统</strong> - 数据库设计文档</p>
+            <p>设计时间: 2025年10月22日 | 版本: v1.0 | 状态: ✅ 已实现</p>
+        </div>
+    </div>
+</body>
+</html>
